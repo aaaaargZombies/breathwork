@@ -24,5 +24,5 @@ export const make = (p: Pattern) => {
   )(p);
   const dings = Strudel.note(signalChange).sound("handbells").postgain(1);
 
-  return Strudel.stack(counter, dings).slow(beatsPerCycle(p) * 2);
+  return Strudel.stack(counter, dings).slow(beatsPerCycle(p));
 };
