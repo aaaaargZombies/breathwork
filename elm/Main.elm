@@ -82,7 +82,12 @@ update msg model =
 
 
 view : Model -> Html Msg
-view { pattern } =
+view { pattern, playing } =
+    let
+        isPlaying : Bool
+        isPlaying =
+            playing == Playing
+    in
     div []
         [ Html.div
             [ Html.Attributes.style "display" "flex"
@@ -94,8 +99,8 @@ view { pattern } =
             , phaseView { msg = UserSetPauseOut, get = Data.Pattern.getPauseOut, label = "Pause Out", pattern = pattern }
             ]
         , div []
-            [ button [ onClick USerPressedPlay ] [ text "Play" ]
-            , button [ onClick UserPressedStop ] [ text "Stop" ]
+            [ button [ onClick USerPressedPlay, Html.Attributes.disabled isPlaying ] [ text "Play" ]
+            , button [ onClick UserPressedStop, Html.Attributes.disabled (not isPlaying) ] [ text "Stop" ]
             ]
         ]
 
