@@ -14,7 +14,7 @@ import Remote
 
 initialModel : flags -> ( Model, Cmd Msg )
 initialModel _ =
-    ( { pattern = Data.Pattern.init, playing = Stopped }, Cmd.none )
+    ( { pattern = Data.Pattern.init, playing = Loading }, Cmd.none )
 
 
 type Msg
@@ -24,6 +24,7 @@ type Msg
     | UserSetBreatheOut String
     | UserSetHoldIn String
     | UserSetPauseOut String
+    | StrudelReady
     | NoOp
 
 
@@ -80,6 +81,9 @@ update msg model =
             in
             ( model_, Cmd.none )
 
+        StrudelReady ->
+            ( { model | playing = Stopped }, Cmd.none )
+
 
 view : Model -> Html Msg
 view { pattern, playing } =
@@ -87,6 +91,10 @@ view { pattern, playing } =
         isPlaying : Bool
         isPlaying =
             playing == Playing
+
+        isLoading : Bool
+        isLoading =
+            playing == Loading
     in
     div []
         [ Html.div
@@ -99,8 +107,8 @@ view { pattern, playing } =
             , phaseView { msg = UserSetPauseOut, get = Data.Pattern.getPauseOut, label = "Pause Out", pattern = pattern }
             ]
         , div []
-            [ button [ onClick USerPressedPlay, Html.Attributes.disabled isPlaying ] [ text "Play" ]
-            , button [ onClick UserPressedStop, Html.Attributes.disabled (not isPlaying) ] [ text "Stop" ]
+            [ button [ onClick USerPressedPlay, Html.Attributes.disabled (isLoading || isPlaying) ] [ text "Play" ]
+            , button [ onClick UserPressedStop, Html.Attributes.disabled (isLoading || not isPlaying) ] [ text "Stop" ]
             ]
         ]
 
@@ -141,6 +149,9 @@ subscriptions { playing } =
 
         Stopped ->
             Browser.Events.onKeyDown (keyDecoder USerPressedPlay)
+
+        Loading ->
+            Remote.ready (\() -> StrudelReady)
 
 
 main : Program () Model Msg

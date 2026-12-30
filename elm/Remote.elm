@@ -1,4 +1,4 @@
-port module Remote exposing (OutMsg(..), outgoing, outgoingValue)
+port module Remote exposing (OutMsg(..), outgoing, outgoingValue, ready)
 
 import Data.Pattern as Pattern exposing (Pattern)
 import Json.Encode exposing (Value)
@@ -20,3 +20,6 @@ outgoingValue msg =
 
 
 port outgoing : { tag : String, data : Json.Encode.Value } -> Cmd msg
+
+
+port ready : (() -> msg) -> Sub msg

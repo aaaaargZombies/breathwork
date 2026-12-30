@@ -8,8 +8,8 @@ declare module "*.elm" {
           outgoing: {
             subscribe(callback: (data: Outgoing) => void): void;
           };
-          incoming: {
-            send(data: Incomming): void;
+          ready: {
+            send(data: null): void;
           };
         };
       }

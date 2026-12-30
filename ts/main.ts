@@ -8,36 +8,40 @@ const app = Elm.Main.init({
   node: document.querySelector("#elm-app"),
 });
 
-const repl = await Strudel.initStrudel({
+Strudel.initStrudel({
   prebake: async () => {
-    await SoundFonts.registerSoundfonts();
+    SoundFonts.registerSoundfonts();
     await Strudel.samples("github:tidalcycles/dirt-samples");
     await Strudel.samples(
       "https://raw.githubusercontent.com/felixroos/dough-samples/main/vcsl.json",
     );
     await Strudel.samples("github:bubobubobubobubo/dough-waveforms");
   },
+}).then(async (repl) => {
+  repl.setCps(1);
+  await Strudel.loadWorklets(); // needed for supersaw
+  console.log("hello");
+  app.ports.ready.send(null);
 });
 
-repl.setCps(1);
+app.ports.outgoing.subscribe(({ tag, data }) => {
+  switch (tag) {
+    case "PLAY":
+      // browsers need this to happen after a click or key press
+      Strudel.getAudioContext().resume();
+      Sounds.make(data).play();
+      break;
 
-if (app.ports && app.ports.outgoing) {
-  app.ports.outgoing.subscribe(async ({ tag, data }) => {
-    switch (tag) {
-      case "PLAY":
-        Sounds.make(data).play();
-        break;
+    case "STOP":
+      Strudel.hush();
+      Strudel.resetGlobalEffects();
+      break;
 
-      case "STOP":
-        Strudel.hush();
-        break;
-
-      default:
-        exhaustive("❌ Unknown tag from Elm:", tag);
-        break;
-    }
-  });
-}
+    default:
+      exhaustive("❌ Unknown tag from Elm:", tag);
+      break;
+  }
+});
 
 const exhaustive = (msg: string, supriseCase: never) => {
   console.error(msg, supriseCase);

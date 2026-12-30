@@ -4,6 +4,7 @@ module Data.Playing exposing (Playing(..), invert)
 type Playing
     = Playing
     | Stopped
+    | Loading
 
 
 invert : Playing -> Playing
@@ -14,3 +15,6 @@ invert playing =
 
         Stopped ->
             Playing
+
+        Loading ->
+            Loading
