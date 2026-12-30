@@ -22,7 +22,7 @@ type Msg
     | UserPressedStop
     | UserSetBreatheIn String
     | UserSetBreatheOut String
-    | USerSetHoldIn String
+    | UserSetHoldIn String
     | UserSetPauseOut String
     | NoOp
 
@@ -64,7 +64,7 @@ update msg model =
             in
             ( model_, Cmd.none )
 
-        USerSetHoldIn choice ->
+        UserSetHoldIn choice ->
             let
                 model_ : Model
                 model_ =
@@ -94,7 +94,7 @@ view { pattern, playing } =
             , Html.Attributes.style "flex-direction" "column"
             ]
             [ phaseView { msg = UserSetBreatheIn, get = Data.Pattern.getBreatheIn, label = "Breathe In", pattern = pattern }
-            , phaseView { msg = USerSetHoldIn, get = Data.Pattern.getHoldIn, label = "Hold In", pattern = pattern }
+            , phaseView { msg = UserSetHoldIn, get = Data.Pattern.getHoldIn, label = "Hold In", pattern = pattern }
             , phaseView { msg = UserSetBreatheOut, get = Data.Pattern.getBreatheOut, label = "Breathe Out", pattern = pattern }
             , phaseView { msg = UserSetPauseOut, get = Data.Pattern.getPauseOut, label = "Pause Out", pattern = pattern }
             ]
