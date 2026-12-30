@@ -24,5 +24,15 @@ export const make = (p: Pattern) => {
   )(p);
   const dings = Strudel.note(signalChange).sound("handbells").postgain(1);
 
-  return Strudel.stack(counter, dings).slow(beatsPerCycle(p));
+  const pads = Strudel.n(
+    Strudel.stepcat(...Object.entries(p).map(([_key, n], i) => [n, i])),
+  )
+    .scale(Strudel.mini("<C:minor@12 G:minor@2>"))
+    .sound("supersaw")
+    .lfo({ c: "lpf", rate: 1 / beatsPerCycle(p) }) // one filter sweep per whole pattern
+    .room(1)
+    .roomsize(50)
+    .lpf(600);
+
+  return Strudel.stack(counter, dings, pads).slow(beatsPerCycle(p));
 };
